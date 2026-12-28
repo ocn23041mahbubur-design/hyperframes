@@ -12,7 +12,13 @@ H=os.path.dirname(os.path.abspath(__file__)); A=H+'/assets/'
 ap=argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--stills'); ap.add_argument('--range',nargs=2,type=int)
 ap.add_argument('--samples',type=int,default=3); ap.add_argument('--scale',type=int,default=100); ap.add_argument('--blend')
 a=ap.parse_args(); os.makedirs(a.out,exist_ok=True)
-TL=json.load(open(H+'/timeline.json')); FPS=TL['fps']; SH={s['id']:s for s in TL['shots']}
+TL=json.load(open(H+'/timeline.json')); FPS=TL['fps']; SH={s['id']:dict(s,t0=s['s0'],t1=s['s1']) for s in TL['shots']}
+def warp(t):   # film time -> scene time (scenes are staged in s0..s1, the edit stretches them to t0..t1)
+    for s in TL['shots']:
+        ks=s.get('knots') or [[s['t0'],s['s0']],[s['t1'],s['s1']]]
+        for (a,x),(b,y) in zip(ks,ks[1:]):
+            if t<b: return x+(t-a)*(y-x)/(b-a)
+    return TL['shots'][-1]['s1']
 R=random.Random(71); pi=math.pi
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; COL=S.collection
@@ -247,7 +253,8 @@ def person(x,y,z,c,s=1):
 NOUKA=nouka('d9642e',1.15); EXTRA=[(nouka('efe6d2',.9),X['mahasthan']+17,3,.25),(nouka('c43c3c',.9),X['lalbagh']+17,3,-.3),(nouka('e8b84a',1),X['padma']+3,3,.35),(nouka('efe6d2',1),X['padma']+12,9,-.3),(nouka('c43c3c',.9),X['end']+19,2,.2)]
 
 def yearsign(id,x=-8.6,y=9.2,size=3.3,col='f3ead6'):
-    o=text(SH[id]['year'],size,.32,mat(col),(X[id]+x,y,.55)); pop(o,SH[id]['t0']+.15,'u',.7); return o
+    ls=SH[id]['year'].split('\n')
+    for i,l in enumerate(ls): pop(text(l,size*(1 if i else 1.0 if len(ls)==1 else .62),.32,mat(col),(X[id]+x,y,.55 if i==len(ls)-1 else size*.95+.55)),SH[id]['t0']+.15+.12*(len(ls)-1-i),'u',.7)
 BR='b5623c'; BR2='9c4f30'; BR3='c97a4e'; DK='3a2018'
 def T(id,d): return SH[id]['t0']+d
 # --- Mahasthangarh: rampart city
@@ -278,7 +285,7 @@ m_.lathe(1.5,1.5,3,[(1.15,0),(1.15,.3),(1.05,.9),(.6,1.4),(.25,1.5),(.25,1.8),(.
 pop(m_.make(mat(BR3),(x0,y0,z)),T('mahasthan',.95))
 for i,(hx,hy) in enumerate([(-6,-3),(-6,0),(-6,3),(-3.6,-3.4),(6.4,-3.2),(6.5,2.6),(-3.3,3.6)]):
     pop(G().box(0,0,0,1.6,1.3,1).make(mat('c69a66'),(x0+hx,y0+hy,z)),T('mahasthan',1.1+i*.07)); pop(G().box(0,0,0,2.1,1.8,.95,1,.05).make(mat('80683a'),(x0+hx,y0+hy,z+1)),T('mahasthan',1.3+i*.07))
-yearsign('mahasthan',-8.6,9.0,2.3)
+yearsign('mahasthan',-8.4,9.0,3.0)
 # --- Paharpur: cruciform stepped temple in a court of cells
 x0,y0=X['paharpur']+4.5,20
 c=G(); W=19
@@ -493,9 +500,9 @@ A0,B0=p2((69.5,29.5)),p2((90.2,24.3)); DOT=[]
 for i in range(23):
     u=(i+.5)/23; q=(lerp(A0[0],B0[0],u),lerp(A0[1],B0[1],u),.75+1.9*math.sin(pi*u)); DOT.append(pop(G().dome(0,0,0,.085,1,8).make(mat('f42a41','e',strength=1.3),MP+Vector(q)),46.6+.055*i,'u',.25))
 def flat(s,size,lon,lat,z_,t,c): z_=.76 if z_>.5 else z_; o=text(s,size,.03,mat(c),MP+Vector((*p2((lon,lat)),z_)),upright=False); pop(o,t,'u',.5)
-flat('INDIA',1.15,79,21.5,.36,45.9,'4a3318'); flat('WEST',.52,69.3,29.0,.64,46.2,'ffffff'); flat('PAKISTAN',.52,68.6,27.4,.64,46.3,'ffffff')
-flat('EAST BENGAL',.62,90.8,18.8,.3,47.9,'ffffff')
-o=text('1947',2.2,.2,mat('f3ead6'),MP+Vector((*p2((88.5,9.5)),.55))); o.rotation_euler=(1.0,0,0); pop(o,45.3,'u',.7)
+flat('ভারত',1.5,79,21.5,.36,45.9,'4a3318'); flat('পশ্চিম',.66,69.3,29.2,.64,46.2,'ffffff'); flat('পাকিস্তান',.66,68.4,27.2,.64,46.3,'ffffff')
+flat('পূর্ব বাংলা',.8,90.8,18.8,.3,47.9,'ffffff')
+o=text('১৯৪৭',2.2,.2,mat('f3ead6'),MP+Vector((*p2((88.5,9.5)),.55))); o.rotation_euler=(1.0,0,0); pop(o,45.3,'u',.7)
 
 # ================= LIGHT, AIR, CAMERA =================
 wd=bpy.data.worlds.new('w'); S.world=wd; wd.use_nodes=True; t=wd.node_tree; bg=t.nodes['Background']; tc=t.nodes.new('ShaderNodeTexCoord'); sx=t.nodes.new('ShaderNodeSeparateXYZ'); mr=t.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value=.0; mr.inputs['From Max'].default_value=.42
@@ -534,7 +541,7 @@ def camera(t):
             return p,tg
     return Vector(ks[-1][1]),Vector(ks[-1][2])
 def boatx(t):
-    c=camera(clamp(t,7.5,44.99) if t<48 else max(t,52.5))[1].x; return c+7.5+(t%7.5)*.12+5.5*ease((t-37.5)/3)*(t<48)
+    c=camera(clamp(t,7.5,44.99) if t<48 else max(t,52.5))[1].x; return c+7.8+.5*math.sin(t*.45)+5.5*ease((t-37.5)/3)*(t<48)
 STAT=[]
 def cull(t):
     # skip whole stretches of the world that the camera cannot see
@@ -599,4 +606,4 @@ fr=[int(float(x)*FPS) for x in a.stills.split(',')] if a.stills else range(*a.ra
 for f in fr:
     p=f'{a.out}/{f:05d}.jpg'
     if os.path.exists(p) and not a.stills: continue
-    t0=time.time(); update(f/FPS); tu=time.time()-t0; r.filepath=p[:-4]+'.part.jpg'; bpy.ops.render.render(write_still=True); os.replace(r.filepath,p); print('F',f,round(tu,2),round(time.time()-t0,2),flush=True)
+    t0=time.time(); update(warp(f/FPS)); tu=time.time()-t0; r.filepath=p[:-4]+'.part.jpg'; bpy.ops.render.render(write_still=True); os.replace(r.filepath,p); print('F',f,round(tu,2),round(time.time()-t0,2),flush=True)

@@ -8,7 +8,7 @@ for s in TL['shots']:
     im = np.asarray(Image.open(f"{cap}/{s['id']}.png").convert('RGBA'), np.float32); al = im[..., 3:] / 255
     C[s['id']] = (im[..., :3] * al, al)   # premultiplied
 sm = lambda x: (lambda q: q * q * (3 - 2 * q))(max(0, min(1, x)))
-CUTS = (7.5, 45, 52.5); D = TL['duration']
+CUTS = (7.5, 57.5, 67.5); D = TL['duration']
 def frame(f):
     t = f / FPS; im = Image.open(f'{fr}/{f:05d}.jpg').convert('RGB').resize(W, Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.4, 60, 2)); a = np.asarray(im, np.float32)
     s = next(s for s in TL['shots'] if s['t0'] <= t < s['t1']); lead = {'title': 1.6, 'end': 1.7}.get(s['id'], .85)

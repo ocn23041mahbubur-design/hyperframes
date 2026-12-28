@@ -1,9 +1,9 @@
 # A History of Bangladesh (Blender film)
 
-85 s, 1080p, 24 fps. Everything is procedural; `timeline.json` drives picture, captions and score.
+107.5 s, 1080p, 24 fps, Bangla narration (`voice/`, ElevenLabs) and Bangla on-screen text. Everything is procedural; `timeline.json` drives picture, captions and score.
 
     pip install bpy uharfbuzz fonttools brotli pillow numpy skia-pathops   # Python 3.13
-    python film.py frames --range 0 2040          # Blender/Cycles, resumable
+    python film.py frames --range 0 2580          # Blender/Cycles, resumable
     node captions.js captions                     # needs playwright
     ENGINE=<animation-studio>/engine node song.js music.wav
     python assemble.py frames captions music.wav bangladesh-history.mp4
