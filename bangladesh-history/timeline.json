@@ -1,0 +1,13 @@
+{"fps":24,"bpm":96,"bar":2.5,"duration":85,
+"shots":[
+{"id":"title","t0":0,"t1":7.5},
+{"id":"mahasthan","t0":7.5,"t1":15,"year":"300 BCE","bn":"মহাস্থানগড়","en":"Mahasthangarh","text":"Around the 3rd century BCE, the walled city of Pundranagara stands in northern Bengal."},
+{"id":"paharpur","t0":15,"t1":22.5,"year":"800","bn":"সোমপুর মহাবিহার","en":"Somapura Mahavihara","text":"The Pala kings build one of the largest Buddhist monasteries in South Asia, at Paharpur."},
+{"id":"sixty","t0":22.5,"t1":30,"year":"1352","bn":"বাংলা সালতানাত","en":"The Bengal Sultanate","text":"Ilyas Shah unites Bengal. In the next century the Sixty Dome Mosque rises at Bagerhat."},
+{"id":"lalbagh","t0":30,"t1":37.5,"year":"1610","bn":"মুঘল ঢাকা","en":"Mughal Dhaka","text":"Dhaka becomes the Mughal capital of Bengal, famous for its muslin. Lalbagh Fort follows in 1678."},
+{"id":"plassey","t0":37.5,"t1":45,"year":"1757","bn":"পলাশীর যুদ্ধ","en":"The Battle of Plassey","text":"The East India Company defeats Nawab Siraj ud‑Daulah. Nearly 190 years of British dominance follow."},
+{"id":"partition","t0":45,"t1":52.5,"year":"1947","bn":"দেশভাগ","en":"Partition","text":"British India is divided. East Bengal joins Pakistan, some 1,600 km from its western wing."},
+{"id":"language","t0":52.5,"t1":60,"year":"1952","bn":"ভাষা আন্দোলন","en":"The Language Movement","text":"On 21 February, students are shot dead in Dhaka for demanding that Bangla be a state language."},
+{"id":"war","t0":60,"t1":70,"year":"1971","bn":"মুক্তিযুদ্ধ","en":"The Liberation War","text":"Independence is declared on 26 March. After nine months of war, victory comes on 16 December."},
+{"id":"padma","t0":70,"t1":77.5,"year":"2022","bn":"পদ্মা সেতু","en":"The Padma Bridge","text":"The country's longest bridge opens, linking the southwest to Dhaka across the Padma."},
+{"id":"end","t0":77.5,"t1":85}]}
