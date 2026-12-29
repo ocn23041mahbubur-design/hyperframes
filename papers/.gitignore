@@ -1,2 +1,5 @@
 pdf/
 *.zip
+
+# Unpublished drafts: this repository is public
+*.docx
