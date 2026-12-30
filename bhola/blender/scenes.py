@@ -2,8 +2,9 @@
 import sys, os, json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from bhola_assets import *
 import lib
+H=os.path.dirname(os.path.abspath(__file__))   # the star import above also brings in the Gazipur folder as H
 CUTS=json.load(open(os.path.join(H,'../cuts.json'))); XF=.5; FPS=24
-DUR=[CUTS[i+1]-CUTS[i]+XF for i in range(7)]
+DUR=[9.5,7.5,9.7,12.6,7.5,7.1,9.6]   # seconds each camera move takes; a shot may cut before its move ends or drift on after it
 W1=(.66,.63,.57)
 def folk(): return dict(pole=person('pole',(.6,.55,.45),(.1,.14,.28),pole=True,bare=True),man=person('man',(.62,.6,.55),(.3,.1,.07)),man2=person('man2',W1,W1),sari=person('sari',(.5,.06,.04),(.5,.06,.04),sari=True),sari2=person('sari2',(.55,.33,.05),(.55,.33,.05),sari=True),sari3=person('sari3',(.04,.24,.2),(.04,.24,.2),sari=True),sit=person('sit',(.5,.45,.35),(.12,.16,.3),pose='sit',bare=True),sit2=person('sit2',(.5,.06,.04),(.5,.06,.04),pose='sit',sari=True),sit3=person('sit3',W1,(.3,.1,.07),pose='sit'))
 
@@ -226,7 +227,7 @@ def s7():
     def u(t):
         w(t); wk(t); bd(t,(-2.8,.6,.1))
         for o,x,dr,sp_,y0 in V: y=-25+(y0+dr*sp_*t)%165; o.location=(x,y,.04); o.rotation_euler=(0,0,0 if dr>0 else math.pi)
-        e=t/DUR[6]; q=ease(e*1.06)*.7+min(1,e)*.3; look(c,lerp((-.6,-10,2.6),(-13,-4,41),q),lerp((5,60,15),(-1,110,30),q))
+        e=t/DUR[6]; q=ease(e*1.06)*.7+e*.3; look(c,lerp((-.6,-10,2.6),(-13,-4,41),q),lerp((5,60,15),(-1,110,30),q))
     setup(exposure=.8); return u
 
 def build(i): lib.reset(40+i); return [s1,s2,s3,s4,s5,s6,s7][i-1]()
