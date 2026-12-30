@@ -36,7 +36,7 @@ def litter(name, cols, n=90, r=1.3):
         b.add([(x,y,.015),(x+dx*.5-dy*.35,y+dy*.5+dx*.35,.05+R.random()*.04),(x+dx,y+dy,.02),(x+dx*.5+dy*.35,y+dy*.5-dx*.35,.03)],[(0,1,2,3)])
     return b.obj(name,False)
 
-def shafts(n, xf, yf, top, dirv, col=(1,.72,.38), e=.10):
+def shafts(n, xf, yf, top, dirv, col=(1,.72,.38), e=.10, trunks=()):
     """cheap god-rays: additive soft-edged sheets seen only by the camera"""
     m=bpy.data.materials.new('shaft'); m.use_nodes=True; q=N(m.node_tree); uv=q('ShaderNodeTexCoord').outputs['UV']; x=q('ShaderNodeSeparateXYZ',{0:uv}).outputs
     ed=q.math('SINE',q.math('MULTIPLY',x[0],math.pi)); ed=q.math('POWER',ed,2.); up=q.math('SINE',q.math('MULTIPLY',q.math('POWER',x[1],.6),math.pi))
@@ -44,7 +44,14 @@ def shafts(n, xf, yf, top, dirv, col=(1,.72,.38), e=.10):
     finish(q,q('ShaderNodeAddShader',{0:q('ShaderNodeBsdfTransparent').outputs[0],1:em}).outputs[0],False)
     d=Vector(dirv).normalized(); out=[]
     for i in range(n):
-        w=R.uniform(.5,2.2); me=bpy.data.meshes.new('sh'); p=Vector((xf(),yf(),0)); t=p-d*(top/-d.z)*-1; t=p+(-d)*(top/abs(d.z)); s=Vector((1,0,0))*w
+        
+        for _ in range(200):   # keep every sheet clear of the trunks, otherwise they get a hard cut line
+            w=R.uniform(.5,2.); p=Vector((xf(),yf(),0)); hit=False
+            for x,y in trunks:
+                z=(y-p.y)*d.z/d.y
+                if -1<z<14 and abs(p.x+z*d.x/d.z-x)<w+.35: hit=True; break
+            if not hit: break
+        me=bpy.data.meshes.new('sh'); t=p-d*(top/-d.z)*-1; t=p+(-d)*(top/abs(d.z)); s=Vector((1,0,0))*w
         me.from_pydata([tuple(p-s),tuple(p+s),tuple(t+s),tuple(t-s)],[],[(0,1,2,3)]); u=me.uv_layers.new()
         for k,c in enumerate(((0,0),(1,0),(1,1),(0,1))): u.data[k].uv=c
         me.materials.append(m); o=bpy.data.objects.new('sh',me); bpy.context.collection.objects.link(o); o.visible_shadow=False; o.visible_diffuse=False; o.visible_glossy=False; out.append(o)
