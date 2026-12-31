@@ -129,7 +129,8 @@ def s4():
         for x,y_,z,r in ((-.3,1.0,1.05,.24),(.3,.95,1.02,.2)): b.m(mat('bn%s'%(cl[3],),cl[3],tuple(q_*.6 for q_ in cl[3]),5,.95,.6),True); ball(b,x,y_,z,r,r,r)
         return b.obj('cart',False)
     ct=inst(cart(),1.35,0,0,math.pi); bz=[buffalo(f'bz{i}',False,S(tau*i/10)) for i in range(10)]; hdm=lib._M['hide']; ox=[inst(bz[0],0,0,0,math.pi,.92) for _ in range(2)]; inst(P['sit'],0,0,0,0).parent=ct; ct.children[0].location=(0,1.25,.95); CY=17.5
-    wl=[k for k in wl if not (k[0].location.x>.25 and k[0].location.y<CY+3.2)]
+    gone=[k for k in wl if k[0].location.x>.12 and k[0].location.y<CY+3.2]; wl=[k for k in wl if k not in gone]   # room for the cart
+    for k in gone: bpy.data.objects.remove(k[0])
     rm=bpy.data.materials.new('rain'); rm.use_nodes=True; g=N(rm.node_tree); finish(g,g('ShaderNodeAddShader',{0:g('ShaderNodeBsdfTransparent').outputs[0],1:g('ShaderNodeEmission',{0:(.7,.76,.8,1),1:.09}).outputs[0]}).outputs[0],False); RB=[]
     for k_ in range(4):
         b=MB().m(rm)
