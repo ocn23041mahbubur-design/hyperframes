@@ -1,9 +1,12 @@
 import numpy as np, soundfile as sf, json
 from scipy import signal
 SR = 44100
-SPEED = 1.1   # cues below are in raw voiceover seconds; the video plays 1.1x
-DUR = 49 / SPEED; N = int(DUR * SR)
-def toNew(x): return x / SPEED
+SPEED = 1.2   # cues are in raw voiceover seconds, played 1.2x
+GAGS = [(15.68, 1.45), (27.88, 2.1), (47.2, 1.95)]   # (raw time where the voice pauses, real seconds) - keep in step with GAG() in web/shots.js
+DUR = 47.2 / SPEED + sum(g for _, g in GAGS); N = int(DUR * SR)
+def toNew(x): return x / SPEED + sum(g for a, g in GAGS if x >= a - 1e-6)
+def gag_at(k, l): return GAGS[k][0] / SPEED + sum(g for _, g in GAGS[:k]) + l
+def put(buf, x, sec, g=1.0): i = int(sec * SR); j = min(len(buf), i + len(x)); buf[i:j] += x[:j - i] * g
 rng = np.random.default_rng(3)
 def T(n): return np.arange(n) / SR
 def env(n, a=.005, d=.2, curve=4):
@@ -97,6 +100,19 @@ P(buzz(.3), 41.12, .6); P(thud(50, .5), 42.05, 1); P(sparkle_sfx(), 42.1, .6); P
 P(buzz(.3), 44.03, .7); P(buzz(.3), 44.42, .7); P(ding(), 44.05, .4); P(scratch(), 45.17, .4); P(trombone(), 45.3, .3)
 P(pop(500), 47.05, .5); P(cheer(1.5), 47.0, .3); P(boom(), 47.1, .3)
 
+def whine(d=.8, f0=620): n = int(d * SR); t = T(n); return np.sign(np.sin(2 * np.pi * np.cumsum(f0 + 40 * np.sin(2 * np.pi * 9 * t)) / SR)) * np.sin(np.pi * t / d) * .25
+def dundun():   # aunty's sting: dun dun DUN
+    x = np.zeros(int(1.3 * SR))
+    for a, m, d in ((0, 50, .16), (.17, 50, .16), (.34, 44, .9)):
+        n = int(d * SR); t = T(n); y = sum(2 * ((440 * 2 ** ((q - 69) / 12) * t) % 1) - 1 for q in (m, m + 6, m + 12)); y = lp(y, 1600) * np.exp(-t * 3.5) * np.minimum(1, (d - t) / .03); k = int(a * SR); x[k:k + n] += y * .35
+    return x
+def rocket(d=.8): n = int(d * SR); t = T(n); return lp(rng.standard_normal(n), 1100) * np.minimum(1, t / .05) * np.minimum(1, (d - t) / .1) * 1.8 + np.sin(2 * np.pi * np.cumsum(250 + 900 * t) / SR) * .25
+P(whine(.9), 2.0, .4); P(whine(.5, 700), 17.2, .5); P(whoosh(.2, False), 17.62, .4); P(thud(45, .6), 17.78, 1.3); P(clang(300, .6), 17.78, .5)
+P(boing(420, .35), 18.4, .4); P(boing(420, .35), 20.85, .5); P(boing(420, .35), 26.3, .4); P(pop(500), 42.5, .6)
+G = lambda x, k, l, g: put(sfx, x, gag_at(k, l), g)
+G(whoosh(.34), 0, -.15, .35); G(scratch(), 0, 0, .3); G(pop(500), 0, .12, .5); G(trombone()[:int(1.3 * SR)], 0, .15, .28); [G(thud(150, .08), 0, .1 + i * .28, .5) for i in range(5)]
+G(rocket(), 1, 0, .6); G(ding(), 1, .8, .25); G(dundun(), 1, 1.03, .75); G(pop(420), 1, 1.18, .5)
+G(dundun(), 2, .05, .75); G(pop(420), 2, .3, .5); G(cheer(1.1), 2, .75, .35); G(boom(), 2, .8, .4)
 # music: bouncy pizzicato + glockenspiel, original
 music = np.zeros(N); M = lambda x, a, g: place(music, x, a, g)
 midi = lambda m: 440 * 2 ** ((m - 69) / 12); cache = {}
@@ -119,16 +135,18 @@ def groove(t0, t1, prog=MAJ, bpm=126, g=1, tune=True, key=0):
         M(shaker(), t, g * (.7 if i % 2 else .35))
         if tune and (i // 16) % 2 == 0 and TUNE[i % 16]: M(gl(TUNE[i % 16] + key), t, g * .45)
         t += b / 2; i += 1
-groove(0, 1.7); groove(4.18, 21.6)
+groove(0, 1.7); groove(4.18, 15.6); groove(15.7, 17.6); groove(18.15, 21.6)
 groove(21.7, 25.3, MIN, 84, .9, False)
 groove(27.9, 30.55, key=2); groove(31.9, 33.45, MAJ, 190, 1, True, 2)
-groove(33.47, 45.1, key=2, bpm=130); groove(47.05, 48.6, key=2, bpm=130)
-for m in (57, 61, 64, 69, 81): M(pz(m), 48.55, .6); M(gl(m + 12), 48.55, .3)
+groove(33.47, 45.1, key=2, bpm=130)
+for i, m in enumerate((69, 73, 76, 81, 76, 81)): put(music, pz(m - 12), gag_at(2, .75 + i * .13), .9); put(music, gl(m + 12), gag_at(2, .75 + i * .13), .5)
 music = lp(music, 7000)
 
 vo, vsr = sf.read('audio/vo.wav'); vo = hp(signal.resample_poly(vo, SR, vsr), 85)
 e = lp(np.abs(vo), 20); vo = vo * np.where(e > .15, (.15 / np.maximum(e, 1e-6)) ** .4, 1); vo = vo / np.abs(vo).max() * .9
-VO = np.zeros(N); VO[:min(N, len(vo))] = vo[:N]
+VO = np.zeros(N); cuts = [0] + [a for a, _ in GAGS]   # open the voice up around each gag
+for k in range(len(GAGS)):
+    seg = vo[int(cuts[k] / SPEED * SR):int(cuts[k + 1] / SPEED * SR)]; put(VO, seg, cuts[k] / SPEED + sum(g for _, g in GAGS[:k]))
 duck = 1 - .5 * np.clip(lp(np.abs(VO), 5) / .05, 0, 1)
 print('rms vo/music/sfx', *[round(20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9), 1) for x in (VO, music * .3 * duck, sfx * .42)])
 mix = VO + music * .3 * duck + sfx * .42
