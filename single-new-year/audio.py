@@ -112,7 +112,7 @@ P(boing(420, .35), 18.4, .4); P(boing(420, .35), 20.85, .5); P(boing(420, .35), 
 G = lambda x, k, l, g: put(sfx, x, gag_at(k, l), g)
 G(whoosh(.34), 0, -.15, .35); G(scratch(), 0, 0, .3); G(pop(500), 0, .12, .5); G(trombone()[:int(1.3 * SR)], 0, .15, .28); [G(thud(150, .08), 0, .1 + i * .28, .5) for i in range(5)]
 G(rocket(), 1, 0, .6); G(ding(), 1, .8, .25); G(dundun(), 1, 1.03, .75); G(pop(420), 1, 1.18, .5)
-G(dundun(), 2, .05, .75); G(pop(420), 2, .3, .5); G(cheer(1.1), 2, .75, .35); G(boom(), 2, .8, .4)
+G(dundun(), 2, .05, .75); G(cheer(1.1), 2, .75, .35); G(boom(), 2, .8, .4)
 # music: bouncy pizzicato + glockenspiel, original
 music = np.zeros(N); M = lambda x, a, g: place(music, x, a, g)
 midi = lambda m: 440 * 2 ** ((m - 69) / 12); cache = {}
